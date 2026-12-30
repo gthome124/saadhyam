@@ -1,0 +1,8 @@
+node_modules/
+dist/
+dev-dist/
+scripts/.cache/
+test-results/
+playwright-report/
+*.log
+.DS_Store

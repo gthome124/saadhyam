@@ -1,0 +1,38 @@
+{
+  "name": "weight",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Offline weight, food and fasting tracker (PWA)",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit -p . && vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 4173 --strictPort",
+    "typecheck": "tsc --noEmit -p .",
+    "test": "vitest run",
+    "e2e": "playwright test",
+    "icons": "node scripts/gen-icons.mjs",
+    "foods": "node scripts/build-foods.mjs"
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@zxing/browser": "^0.2.1",
+    "dexie": "^4.4.7",
+    "fuse.js": "^7.5.0",
+    "preact": "^11.3.0",
+    "uplot": "^1.6.32"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.29.21",
+    "@playwright/test": "^1.66.1",
+    "@preact/preset-vite": "^2.10.6",
+    "@types/node": "^26.6.12",
+    "fake-indexeddb": "^6.2.9",
+    "jsdom": "^29.1.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^5.1.2",
+    "workbox-window": "^7.4.1"
+  }
+}
