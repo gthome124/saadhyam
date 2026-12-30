@@ -1,5 +1,6 @@
 import { useState } from 'preact/hooks';
 import { MealForm } from '../components/MealForm';
+import { CalorieCard } from '../components/CalorieCard';
 import { deleteMeal, mealsForDay } from '../db/repo';
 import type { Meal } from '../db/types';
 import { addDays, dayKey, formatDay, formatTime } from '../lib/date';
@@ -28,6 +29,7 @@ export function FoodScreen() {
           <button class="link" aria-label="Next day" disabled={isToday} onClick={() => setDay(addDays(day, 1))}>›</button>
         </div>
         <p data-testid="day-total"><strong>{total.toLocaleString()} kcal</strong> <span class="muted small">eaten</span></p>
+        <CalorieCard day={day} compact />
         {meals.length === 0 ? (
           <p class="muted">No meals logged.</p>
         ) : (
