@@ -1,4 +1,6 @@
-# Weight: trend, food and fasting
+# Saadhyam: weight, food and fasting
+
+**Saadhyam (సాధ్యం)** is Telugu and Sanskrit for *possible*: your goal is possible, and you can do it.
 
 A personal web app for iPhone and Mac. Log your weight each day and see a smoothed trend with goal
 predictions, log meals with calorie estimates, and run a fasting timer. It works offline after the first
@@ -28,16 +30,16 @@ load, and your data stays on your device. There is no server and no account.
 
 You need a free GitHub account. Node.js is only needed if you want to change the code.
 
-1. Create a new repository on GitHub, for example `weight`. It can be public or private
+1. Create a new repository on GitHub, for example `saadhyam`. It can be public or private
    (GitHub Pages on a private repository needs a paid GitHub plan).
 2. Push this folder to it:
    ```sh
-   git remote add origin https://github.com/<your-user>/weight.git
+   git remote add origin https://github.com/<your-user>/saadhyam.git
    git push -u origin main
    ```
 3. On GitHub, open the repository's **Settings → Pages** and set **Source** to **GitHub Actions**.
    The included workflow (`.github/workflows/pages.yml`) runs the tests, builds the app and publishes it.
-   After a minute or two it's live at `https://<your-user>.github.io/weight/`.
+   After a minute or two it's live at `https://<your-user>.github.io/saadhyam/`.
 4. On the iPhone, open that address in **Safari**, tap **Share → Add to Home Screen**, and open the app
    from the new icon. It works offline from then on.
 

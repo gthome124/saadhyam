@@ -14,7 +14,7 @@ test('export on one device, import on another, same data', async ({ page, browse
   const downloadPromise = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Export backup' }).click();
   const download = await downloadPromise;
-  expect(download.suggestedFilename()).toMatch(/^weight-backup-\d{4}-\d{2}-\d{2}\.json$/);
+  expect(download.suggestedFilename()).toMatch(/^saadhyam-backup-\d{4}-\d{2}-\d{2}\.json$/);
   const file = testInfo.outputPath('backup.json');
   await download.saveAs(file);
   await expect(page.getByTestId('last-backup')).toHaveText('Last backup today');
@@ -44,5 +44,5 @@ test('rejects a file that is not a backup', async ({ page }, testInfo) => {
   await page.goto('./');
   await openTab(page, 'Settings');
   await page.getByLabel('Import backup file').setInputFiles(bad);
-  await expect(page.getByRole('alert')).toHaveText('This file is not a Weight backup.');
+  await expect(page.getByRole('alert')).toHaveText('This file is not a Saadhyam backup.');
 });

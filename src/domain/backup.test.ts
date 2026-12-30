@@ -27,7 +27,7 @@ describe('planMerge', () => {
 describe('parseBackup', () => {
   it('rejects files that are not backups', () => {
     expect(() => parseBackup('nope')).toThrow(/not JSON/);
-    expect(() => parseBackup('{"hello":1}')).toThrow(/not a Weight backup/);
+    expect(() => parseBackup('{"hello":1}')).toThrow(/not a Saadhyam backup/);
     expect(() => parseBackup('{"format":"weight-app-backup","version":99,"tables":{}}')).toThrow(/newer version/);
   });
   it('drops malformed rows', () => {

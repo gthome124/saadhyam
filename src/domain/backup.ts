@@ -63,7 +63,7 @@ export function parseBackup(text: string): Backup {
   }
   const b = data as Partial<Backup>;
   if (!b || b.format !== BACKUP_FORMAT || typeof b.tables !== 'object' || b.tables === null) {
-    throw new Error('This file is not a Weight backup.');
+    throw new Error('This file is not a Saadhyam backup.');
   }
   if (typeof b.version !== 'number' || b.version > BACKUP_VERSION) {
     throw new Error('This backup was made by a newer version of the app. Update the app first.');
@@ -111,5 +111,5 @@ export async function importBackup(backup: Backup): Promise<MergeResult> {
 export function backupFileName(ts = Date.now()) {
   const d = new Date(ts);
   const pad = (n: number) => String(n).padStart(2, '0');
-  return `weight-backup-${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}.json`;
+  return `saadhyam-backup-${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}.json`;
 }

@@ -54,7 +54,7 @@ export function buildIcs(e: IcsEvent): string {
   const lines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//Weight app//Reminders//EN',
+    'PRODID:-//Saadhyam//Reminders//EN',
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
     'BEGIN:VEVENT',
@@ -80,7 +80,7 @@ export function fastEndEvent(fast: { id: string; start: number; goalHours: numbe
   return buildIcs({
     uid: `fast-${fast.id}@weight-app`,
     title: `Fast complete (${fast.goalHours} h) 🎉`,
-    description: 'You reached your fasting goal. Open the Weight app to end your fast and log your meal.',
+    description: 'You reached your fasting goal. Open Saadhyam to end your fast and log your meal.',
     start: { utc: fast.start + fast.goalHours * 3_600_000 },
     durationMin: 15,
     now,
@@ -94,7 +94,7 @@ export function weighInEvent(day: string, time: string, now = Date.now()): strin
   return buildIcs({
     uid: 'daily-weigh-in@weight-app',
     title: 'Weigh in ⚖️',
-    description: 'Step on the scale and log your weight in the Weight app.',
+    description: 'Step on the scale and log your weight in Saadhyam.',
     start: { local: { y, mo, d, h, mi } },
     durationMin: 5,
     rrule: 'FREQ=DAILY',

@@ -7,8 +7,11 @@ export function Onboarding({ profile }: { profile: Profile }) {
   const finish = () => updateProfile({ onboarded: true });
   return (
     <section aria-label="Welcome">
-      <h1>Welcome</h1>
+      <h1>Welcome to Saadhyam</h1>
       <div class="card">
+        <p style={{ marginTop: 0 }}>
+          <strong>Saadhyam (సాధ్యం)</strong> means <em>possible</em>. Your goal is possible, and you can do it, one day at a time.
+        </p>
         <h2>Your weight, food and fasting, in one place</h2>
         <ul class="small">
           <li><strong>Trend, not noise.</strong> Daily weigh-ins are smoothed into a trend line with predictions for your goals.</li>

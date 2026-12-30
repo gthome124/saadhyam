@@ -1,8 +1,8 @@
 {
-  "name": "weight",
+  "name": "saadhyam",
   "version": "1.0.0",
   "private": true,
-  "description": "Offline weight, food and fasting tracker (PWA)",
+  "description": "Saadhyam: offline weight, food and fasting tracker (PWA)",
   "type": "module",
   "scripts": {
     "dev": "vite",

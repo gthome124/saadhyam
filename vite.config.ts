@@ -46,9 +46,9 @@ export default defineConfig({
       injectRegister: 'script',
       includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
       manifest: {
-        name: 'Weight: trend, food & fasting',
-        short_name: 'Weight',
-        description: 'Offline weight trend, food log and fasting timer.',
+        name: 'Saadhyam: weight, food & fasting',
+        short_name: 'Saadhyam',
+        description: 'Saadhyam (possible): offline weight trend, food log and fasting timer. You can do it.',
         theme_color: '#0f766e',
         background_color: '#f8fafc',
         display: 'standalone',
