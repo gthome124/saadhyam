@@ -154,6 +154,7 @@ button.danger { color: var(--bad); }
 button.link { border: none; background: none; color: var(--brand); padding: 4px 6px; min-height: auto; }
 button:disabled { opacity: 0.5; cursor: default; }
 button.full { width: 100%; }
+label.btn { margin: 0; color: var(--text); font-size: 16px; }
 
 .chips { display: flex; gap: 6px; flex-wrap: wrap; }
 .chip {

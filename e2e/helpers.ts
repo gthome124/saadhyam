@@ -22,6 +22,12 @@ export async function seed(page: Page, tables: Record<string, unknown[]>) {
   await page.reload();
 }
 
+/** Switches tabs the way a user does. */
+export async function openTab(page: Page, name: 'Today' | 'Weight' | 'Food' | 'Fast' | 'Settings') {
+  await page.getByRole('navigation', { name: 'Sections' }).getByRole('link', { name }).click();
+  await page.getByRole('heading', { level: 1, name }).waitFor();
+}
+
 const pad = (n: number) => String(n).padStart(2, '0');
 export const dayOf = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 

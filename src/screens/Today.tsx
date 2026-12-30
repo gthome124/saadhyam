@@ -1,7 +1,9 @@
 import { useMemo } from 'preact/hooks';
 import { WeightForm } from '../components/WeightForm';
 import { ForecastCard } from '../components/ForecastCard';
-import { getProfile, listWeights } from '../db/repo';
+import { getLocal, getProfile, listWeights } from '../db/repo';
+import { BACKUP_NUDGE_DAYS, lastBackupText } from '../components/BackupCard';
+import { DAY_MS } from '../lib/date';
 import { computeTrend, trendChange } from '../domain/trend';
 import { useLive } from '../lib/hooks';
 
@@ -12,13 +14,22 @@ function signed(n: number) {
 export function Today() {
   const weights = useLive(listWeights);
   const profile = useLive(getProfile);
+  const lastBackup = useLive(() => getLocal<number | undefined>('lastBackupAt', undefined));
   const points = useMemo(() => computeTrend(weights ?? []), [weights]);
   const last = points[points.length - 1];
   const week = trendChange(points, 7);
+  const firstTs = weights?.[0]?.ts;
+  const backupDue =
+    firstTs !== undefined && Date.now() - (lastBackup ?? firstTs) > BACKUP_NUDGE_DAYS * DAY_MS;
 
   return (
     <section>
       <h1>Today</h1>
+      {backupDue && (
+        <div class="banner warn" role="note">
+          {lastBackupText(lastBackup)}. <a href="#/settings">Back up now</a> so you don't lose your history.
+        </div>
+      )}
       {last ? (
         <div class="card" aria-label="Trend summary">
           <div class="muted small">Trend weight</div>

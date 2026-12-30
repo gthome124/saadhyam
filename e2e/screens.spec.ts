@@ -1,6 +1,6 @@
 // Screenshots for visual review: SCREENSHOTS=1 npx playwright test screens
 import { test } from '@playwright/test';
-import { seed, weightSeries } from './helpers';
+import { openTab, seed, weightSeries } from './helpers';
 
 test.skip(!process.env.SCREENSHOTS, 'set SCREENSHOTS=1 to capture screenshots');
 
@@ -18,9 +18,9 @@ test('capture screens with sample data', async ({ page }) => {
       },
     ],
   });
-  for (const tab of ['today', 'weight', 'food', 'fast', 'settings']) {
-    await page.goto(`./#/${tab}`);
+  for (const tab of ['Today', 'Weight', 'Food', 'Fast', 'Settings'] as const) {
+    await openTab(page, tab);
     await page.waitForTimeout(400);
-    await page.screenshot({ path: `test-results/screens/${tab}.png`, fullPage: true });
+    await page.screenshot({ path: `test-results/screens/${tab.toLowerCase()}.png`, fullPage: true });
   }
 });
