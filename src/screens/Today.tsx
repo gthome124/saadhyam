@@ -1,6 +1,7 @@
 import { useMemo } from 'preact/hooks';
 import { WeightForm } from '../components/WeightForm';
-import { listWeights } from '../db/repo';
+import { ForecastCard } from '../components/ForecastCard';
+import { getProfile, listWeights } from '../db/repo';
 import { computeTrend, trendChange } from '../domain/trend';
 import { useLive } from '../lib/hooks';
 
@@ -10,6 +11,7 @@ function signed(n: number) {
 
 export function Today() {
   const weights = useLive(listWeights);
+  const profile = useLive(getProfile);
   const points = useMemo(() => computeTrend(weights ?? []), [weights]);
   const last = points[points.length - 1];
   const week = trendChange(points, 7);
@@ -29,6 +31,7 @@ export function Today() {
         <div class="card">Welcome. Log your first weight to get started.</div>
       )}
       <WeightForm lastLb={weights?.[weights.length - 1]?.lb} />
+      {last && profile && <ForecastCard points={points} profile={profile} />}
     </section>
   );
 }
