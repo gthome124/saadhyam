@@ -1,12 +1,13 @@
-import { useMemo } from 'preact/hooks';
+import { useState } from 'preact/hooks';
 import { WeightForm } from '../components/WeightForm';
 import { ForecastCard } from '../components/ForecastCard';
 import { FastStatusCard } from '../components/FastStatusCard';
 import { CalorieCard } from '../components/CalorieCard';
-import { getLocal, getProfile, listWeights } from '../db/repo';
+import { BadgesCard, Celebrations, TipCard, WinsCard, useMotivationInput } from '../components/Motivation';
+import { getLocal } from '../db/repo';
 import { BACKUP_NUDGE_DAYS, lastBackupText } from '../components/BackupCard';
-import { DAY_MS } from '../lib/date';
-import { computeTrend, trendChange } from '../domain/trend';
+import { DAY_MS, dayKey } from '../lib/date';
+import { trendChange } from '../domain/trend';
 import { useLive } from '../lib/hooks';
 
 function signed(n: number) {
@@ -14,19 +15,23 @@ function signed(n: number) {
 }
 
 export function Today() {
-  const weights = useLive(listWeights);
-  const profile = useLive(getProfile);
+  const input = useMotivationInput();
   const lastBackup = useLive(() => getLocal<number | undefined>('lastBackupAt', undefined));
-  const points = useMemo(() => computeTrend(weights ?? []), [weights]);
+  const [showForm, setShowForm] = useState(false);
+  if (!input) return <section><h1>Today</h1></section>;
+
+  const { points, weights, profile } = input;
   const last = points[points.length - 1];
   const week = trendChange(points, 7);
-  const firstTs = weights?.[0]?.ts;
-  const backupDue =
-    firstTs !== undefined && Date.now() - (lastBackup ?? firstTs) > BACKUP_NUDGE_DAYS * DAY_MS;
+  const firstTs = weights[0]?.ts;
+  const backupDue = firstTs !== undefined && Date.now() - (lastBackup ?? firstTs) > BACKUP_NUDGE_DAYS * DAY_MS;
+  const todays = weights.filter((w) => w.day === dayKey());
+  const loggedToday = todays[todays.length - 1];
 
   return (
     <section>
       <h1>Today</h1>
+      <Celebrations input={input} />
       {backupDue && (
         <div class="banner warn" role="note">
           {lastBackupText(lastBackup)}. <a href="#/settings">Back up now</a> so you don't lose your history.
@@ -41,12 +46,28 @@ export function Today() {
           )}
         </div>
       ) : (
-        <div class="card">Welcome. Log your first weight to get started.</div>
+        <div class="card">
+          <h2>Welcome</h2>
+          <p>Step on the scale and log your first weight. Your trend line, predictions and wins build from there.</p>
+        </div>
       )}
-      <WeightForm lastLb={weights?.[weights.length - 1]?.lb} />
+      {loggedToday && !showForm ? (
+        <div class="card row spread" aria-label="Today's weigh-in">
+          <span>✅ Logged <strong>{loggedToday.lb.toFixed(1)} lb</strong> today</span>
+          <button class="link" onClick={() => setShowForm(true)}>Log again</button>
+        </div>
+      ) : (
+        <>
+          {last && !loggedToday && <p class="small muted">You haven't weighed in today.</p>}
+          <WeightForm lastLb={weights[weights.length - 1]?.lb} onDone={() => setShowForm(false)} />
+        </>
+      )}
       <FastStatusCard />
       <CalorieCard />
-      {last && profile && <ForecastCard points={points} profile={profile} />}
+      {last && <WinsCard input={input} />}
+      <TipCard />
+      {last && <ForecastCard points={points} profile={profile} />}
+      <BadgesCard input={input} />
     </section>
   );
 }
