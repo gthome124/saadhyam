@@ -8,11 +8,13 @@ interface Props {
   onConfirm: (rows: SheetRow[], total: number) => void;
   onCancel: () => void;
   onLookupOnline?: () => void;
+  lookupBusy?: boolean;
+  notice?: string;
 }
 
 const CONF_LABEL = { high: '', medium: 'check', low: 'unsure', none: 'not found' } as const;
 
-export function ConfirmSheet({ rows: initial, title = 'Confirm calories', onConfirm, onCancel, onLookupOnline }: Props) {
+export function ConfirmSheet({ rows: initial, title = 'Confirm calories', onConfirm, onCancel, onLookupOnline, lookupBusy, notice }: Props) {
   const [rows, setRows] = useState(initial);
   const [remember, setRemember] = useState(true);
   const [extra, setExtra] = useState('');
@@ -45,6 +47,7 @@ export function ConfirmSheet({ rows: initial, title = 'Confirm calories', onConf
       <div class="sheet" role="dialog" aria-modal="true" aria-label={title} tabIndex={-1} ref={sheet}>
         <h2>{title}</h2>
         <p class="small muted">Estimates from typical portions. Check each line and fix anything that looks off.</p>
+        {notice && <p class="small warn" role="status" data-testid="sheet-notice">{notice}</p>}
         <table class="items" aria-label="Estimated items">
           <tbody>
             {rows.map((r) => (
@@ -106,7 +109,9 @@ export function ConfirmSheet({ rows: initial, title = 'Confirm calories', onConf
           Remember my changes for next time
         </label>
         {onLookupOnline && (
-          <button type="button" class="link" onClick={onLookupOnline}>Look up online for a better estimate</button>
+          <button type="button" class="link" disabled={lookupBusy} onClick={onLookupOnline}>
+            {lookupBusy ? 'Looking up online…' : '🌐 Look up online for a better estimate'}
+          </button>
         )}
         <div class="row" style={{ marginTop: '8px' }}>
           <button type="button" class="primary grow" onClick={confirm}>Use {total.toLocaleString()} kcal</button>

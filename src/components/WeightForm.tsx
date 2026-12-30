@@ -22,14 +22,19 @@ export function WeightForm({ editing, lastLb, onDone, onCancel }: Props) {
     try {
       const value = parseFloat(lb);
       const ts = fromLocalInput(when);
-      const saved = editing
-        ? await updateWeight(editing.id, { lb: value, ts, note: note || undefined })
-        : await addWeight(value, ts, note || undefined);
       if (!editing) {
         setLb('');
         setNote('');
         setWhen(toLocalInput(Date.now()));
       }
+      const saved = editing
+        ? await updateWeight(editing.id, { lb: value, ts, note: note || undefined })
+        : await addWeight(value, ts, note || undefined).catch((err) => {
+            setLb(lb);
+            setNote(note);
+            setWhen(when);
+            throw err;
+          });
       onDone?.(saved);
     } catch (err) {
       setError((err as Error).message);

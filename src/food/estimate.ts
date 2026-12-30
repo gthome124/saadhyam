@@ -25,7 +25,7 @@ export interface FoodIndex {
   match(query: string): { food: Food; score: number }[];
 }
 
-const SOURCE_RANK: Record<Food['source'], number> = { personal: 0, indian: 1, common: 1, usda: 3 };
+const SOURCE_RANK: Record<Food['source'], number> = { personal: 0, indian: 1, common: 1, usda: 3, barcode: 1, ai: 2 };
 
 export function buildIndex(curatedAndPersonal: Food[], usda: Food[] = []): FoodIndex {
   // Exact lookups: personal name/alias first, then curated names, then curated aliases.

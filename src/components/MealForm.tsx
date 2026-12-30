@@ -1,10 +1,14 @@
 import { useState } from 'preact/hooks';
-import { activeFast, addMeal, endFast, listCombos, saveCombo, updateMeal } from '../db/repo';
+import { activeFast, addMeal, endFast, getLocal, listCombos, saveCombo, updateMeal } from '../db/repo';
 import type { Combo, Meal, MealItem, MealType } from '../db/types';
 import { fromLocalInput, toLocalInput } from '../lib/date';
 import { useLive } from '../lib/hooks';
 import { ConfirmSheet } from './ConfirmSheet';
-import { estimate, toMealItems, toRows, type SheetRow } from '../food/service';
+import { BarcodeSheet } from './BarcodeSheet';
+import { aiRows, estimate, productRow, toMealItems, toRows, type SheetRow } from '../food/service';
+import { DEFAULT_GEMINI_MODEL, PROVIDERS } from '../online/ai';
+import { OnlineError, ONLINE_MESSAGES } from '../online/common';
+import type { Product } from '../online/off';
 
 export const MEAL_TYPES: MealType[] = ['breakfast', 'lunch', 'dinner', 'snack'];
 
@@ -35,7 +39,38 @@ export function MealForm({ editing, onDone, onCancel }: Props) {
   const [sheet, setSheet] = useState<SheetRow[] | undefined>();
   const [busy, setBusy] = useState(false);
   const [info, setInfo] = useState('');
+  const [sheetVersion, setSheetVersion] = useState(0);
+  const [notice, setNotice] = useState('');
+  const [lookupBusy, setLookupBusy] = useState(false);
+  const [scanning, setScanning] = useState(false);
   const ts = fromLocalInput(when);
+
+  function openSheet(rows: SheetRow[], note = '') {
+    setSheet(rows);
+    setNotice(note);
+    setSheetVersion((v) => v + 1);
+  }
+
+  async function lookupOnline() {
+    const key = await getLocal<string>('aiKey', '');
+    if (!key) return setNotice(ONLINE_MESSAGES['no-key']);
+    setLookupBusy(true);
+    try {
+      const model = await getLocal<string>('aiModel', DEFAULT_GEMINI_MODEL);
+      const items = await PROVIDERS.gemini.estimate(desc, key, { model });
+      openSheet(aiRows(items), 'AI estimate from Google Gemini. Check each line before saving.');
+    } catch (e) {
+      setNotice(e instanceof OnlineError ? e.message : ONLINE_MESSAGES['bad-response']);
+    } finally {
+      setLookupBusy(false);
+    }
+  }
+
+  function onProduct(p: Product) {
+    setScanning(false);
+    if (!desc.trim()) setDesc(p.name);
+    openSheet([productRow(p)]);
+  }
   const offerEnd = !editing && running && ts > running.start;
 
   async function runEstimate() {
@@ -43,7 +78,7 @@ export function MealForm({ editing, onDone, onCancel }: Props) {
     if (!desc.trim()) return setError('Describe what you ate first.');
     setBusy(true);
     try {
-      setSheet(toRows(await estimate(desc)));
+      openSheet(toRows(await estimate(desc)));
     } finally {
       setBusy(false);
     }
@@ -70,18 +105,27 @@ export function MealForm({ editing, onDone, onCancel }: Props) {
     if (!desc.trim()) return setError('Describe what you ate.');
     if (kcal.trim() === '' || !Number.isFinite(cal) || cal < 0 || cal > 20000) return setError('Enter calories (0–20000).');
     const input = { ts, description: desc.trim(), mealType: type || undefined, kcal: cal, items };
-    if (editing) await updateMeal(editing.id, input);
-    else {
-      await addMeal(input);
-      if (offerEnd && endTheFast) await endFast(running.id, Math.min(ts, Date.now()));
-    }
+    const endRunning = !editing && offerEnd && endTheFast ? running : undefined;
     if (!editing) {
+      // Clear the form right away so typing the next meal can't be wiped by a late reset.
       setDesc('');
       setKcal('');
       setItems(undefined);
       setInfo('');
       setWhen(toLocalInput(Date.now()));
       setType(guessMealType(Date.now()));
+    }
+    try {
+      if (editing) await updateMeal(editing.id, input);
+      else {
+        await addMeal(input);
+        if (endRunning) await endFast(endRunning.id, Math.min(ts, Date.now()));
+      }
+    } catch (err) {
+      setDesc(input.description);
+      setKcal(String(input.kcal));
+      setItems(input.items);
+      return setError((err as Error).message);
     }
     onDone?.();
   }
@@ -110,6 +154,7 @@ export function MealForm({ editing, onDone, onCancel }: Props) {
       </div>
       <div class="row field">
         <button type="button" onClick={runEstimate} disabled={busy}>{busy ? 'Estimating…' : 'Estimate calories'}</button>
+        <button type="button" onClick={() => setScanning(true)}>Scan barcode</button>
         {items && items.length > 0 && (
           <button type="button" class="link" onClick={saveAsCombo}>Save as combo</button>
         )}
@@ -155,7 +200,11 @@ export function MealForm({ editing, onDone, onCancel }: Props) {
       </div>
       {sheet && (
         <ConfirmSheet
+          key={sheetVersion}
           rows={sheet}
+          notice={notice}
+          lookupBusy={lookupBusy}
+          onLookupOnline={desc.trim() ? lookupOnline : undefined}
           onCancel={() => setSheet(undefined)}
           onConfirm={(rows, total) => {
             setItems(toMealItems(rows));
@@ -164,6 +213,7 @@ export function MealForm({ editing, onDone, onCancel }: Props) {
           }}
         />
       )}
+      {scanning && <BarcodeSheet onProduct={onProduct} onCancel={() => setScanning(false)} />}
     </form>
   );
 }

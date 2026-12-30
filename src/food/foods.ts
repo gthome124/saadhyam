@@ -4,7 +4,7 @@ import { normalizePhrase } from './parser';
 import { SIZE_WORDS, unitFromWord } from './units';
 import type { PersonalFood } from '../db/types';
 
-export type FoodSource = 'personal' | 'indian' | 'common' | 'usda';
+export type FoodSource = 'personal' | 'indian' | 'common' | 'usda' | 'barcode' | 'ai';
 
 export interface Portion {
   label: string; // e.g. "cup, chopped", "large", "slice"

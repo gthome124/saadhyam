@@ -2,15 +2,10 @@
 import { defineConfig, type Plugin } from 'vite';
 import preact from '@preact/preset-vite';
 import { VitePWA } from 'vite-plugin-pwa';
+import { CONNECT_HOSTS } from './src/online/hosts';
 
 // GitHub Pages serves a project site from /<repo>/. The workflow sets BASE_PATH.
 const base = process.env.BASE_PATH || '/';
-
-// Only these remote hosts may be contacted, and only for the optional online lookups.
-export const CONNECT_HOSTS = [
-  'https://world.openfoodfacts.org',
-  'https://generativelanguage.googleapis.com',
-];
 
 const CSP = [
   "default-src 'self'",
