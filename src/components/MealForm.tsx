@@ -1,8 +1,10 @@
 import { useState } from 'preact/hooks';
-import { activeFast, addMeal, endFast, updateMeal } from '../db/repo';
-import type { Meal, MealItem, MealType } from '../db/types';
+import { activeFast, addMeal, endFast, listCombos, saveCombo, updateMeal } from '../db/repo';
+import type { Combo, Meal, MealItem, MealType } from '../db/types';
 import { fromLocalInput, toLocalInput } from '../lib/date';
 import { useLive } from '../lib/hooks';
+import { ConfirmSheet } from './ConfirmSheet';
+import { estimate, toMealItems, toRows, type SheetRow } from '../food/service';
 
 export const MEAL_TYPES: MealType[] = ['breakfast', 'lunch', 'dinner', 'snack'];
 
@@ -29,8 +31,37 @@ export function MealForm({ editing, onDone, onCancel }: Props) {
   const [endTheFast, setEndTheFast] = useState(true);
   const [error, setError] = useState('');
   const running = useLive(activeFast);
+  const combos = useLive(listCombos) ?? [];
+  const [sheet, setSheet] = useState<SheetRow[] | undefined>();
+  const [busy, setBusy] = useState(false);
+  const [info, setInfo] = useState('');
   const ts = fromLocalInput(when);
   const offerEnd = !editing && running && ts > running.start;
+
+  async function runEstimate() {
+    setError('');
+    if (!desc.trim()) return setError('Describe what you ate first.');
+    setBusy(true);
+    try {
+      setSheet(toRows(await estimate(desc)));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function useCombo(c: Combo) {
+    setDesc(c.description);
+    setKcal(String(c.kcal));
+    setItems(c.items);
+    setInfo(`Filled from "${c.name}".`);
+  }
+
+  async function saveAsCombo() {
+    const name = prompt('Name this combo (e.g. "Usual breakfast")', desc.slice(0, 40));
+    if (!name?.trim()) return;
+    await saveCombo({ name: name.trim(), description: desc.trim(), items: items ?? [], kcal: Number(kcal) || 0 });
+    setInfo(`Saved combo "${name.trim()}".`);
+  }
 
   async function submit(e: Event) {
     e.preventDefault();
@@ -48,6 +79,7 @@ export function MealForm({ editing, onDone, onCancel }: Props) {
       setDesc('');
       setKcal('');
       setItems(undefined);
+      setInfo('');
       setWhen(toLocalInput(Date.now()));
       setType(guessMealType(Date.now()));
     }
@@ -57,6 +89,15 @@ export function MealForm({ editing, onDone, onCancel }: Props) {
   return (
     <form class="card" onSubmit={submit} aria-label={editing ? 'Edit meal' : 'Log a meal'}>
       <h2>{editing ? 'Edit meal' : 'Log a meal'}</h2>
+      {!editing && combos.length > 0 && (
+        <div class="chips field" role="group" aria-label="Your combos">
+          {combos.map((c) => (
+            <button type="button" key={c.id} class="chip" onClick={() => useCombo(c)}>
+              {c.name} · {c.kcal}
+            </button>
+          ))}
+        </div>
+      )}
       <div class="field">
         <label for="m-desc">What did you eat?</label>
         <textarea
@@ -67,6 +108,18 @@ export function MealForm({ editing, onDone, onCancel }: Props) {
           onInput={(e) => setDesc((e.target as HTMLTextAreaElement).value)}
         />
       </div>
+      <div class="row field">
+        <button type="button" onClick={runEstimate} disabled={busy}>{busy ? 'Estimating…' : 'Estimate calories'}</button>
+        {items && items.length > 0 && (
+          <button type="button" class="link" onClick={saveAsCombo}>Save as combo</button>
+        )}
+      </div>
+      {items && items.length > 0 && (
+        <p class="small muted" data-testid="meal-items">
+          {items.map((i) => `${i.name} (${i.unit}) ${i.kcal}`).join(' · ')}
+        </p>
+      )}
+      {info && <p class="small good" role="status">{info}</p>}
       <div class="row">
         <div class="field grow">
           <label for="m-when">Time</label>
@@ -100,6 +153,17 @@ export function MealForm({ editing, onDone, onCancel }: Props) {
         <button type="submit" class="primary">{editing ? 'Save' : 'Log meal'}</button>
         {onCancel && <button type="button" onClick={onCancel}>Cancel</button>}
       </div>
+      {sheet && (
+        <ConfirmSheet
+          rows={sheet}
+          onCancel={() => setSheet(undefined)}
+          onConfirm={(rows, total) => {
+            setItems(toMealItems(rows));
+            setKcal(String(Math.round(total)));
+            setSheet(undefined);
+          }}
+        />
+      )}
     </form>
   );
 }

@@ -30,4 +30,9 @@ test('capture screens with sample data', async ({ page }) => {
     await page.waitForTimeout(400);
     await page.screenshot({ path: `test-results/screens/${tab.toLowerCase()}.png`, fullPage: true });
   }
+  await openTab(page, 'Food');
+  await page.getByLabel('What did you eat?').fill('2 roti, 1 katori rajma, salad, 1 glass chaas');
+  await page.getByRole('button', { name: 'Estimate calories' }).click();
+  await page.getByRole('dialog').waitFor();
+  await page.screenshot({ path: 'test-results/screens/estimate.png' });
 });
