@@ -1,6 +1,7 @@
 import { useMemo } from 'preact/hooks';
 import { WeightForm } from '../components/WeightForm';
 import { ForecastCard } from '../components/ForecastCard';
+import { FastStatusCard } from '../components/FastStatusCard';
 import { getLocal, getProfile, listWeights } from '../db/repo';
 import { BACKUP_NUDGE_DAYS, lastBackupText } from '../components/BackupCard';
 import { DAY_MS } from '../lib/date';
@@ -42,6 +43,7 @@ export function Today() {
         <div class="card">Welcome. Log your first weight to get started.</div>
       )}
       <WeightForm lastLb={weights?.[weights.length - 1]?.lb} />
+      <FastStatusCard />
       {last && profile && <ForecastCard points={points} profile={profile} />}
     </section>
   );
