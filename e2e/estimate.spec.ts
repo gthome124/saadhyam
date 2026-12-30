@@ -18,7 +18,7 @@ test('estimate calories from meal text, correct them, and reuse the correction',
   await expect(sheet.getByTestId('estimate-total')).toHaveText('420 kcal');
   await sheet.getByRole('button', { name: 'Use 420 kcal' }).click();
   await expect(sheet).toHaveCount(0);
-  await expect(form.getByLabel('Calories')).toHaveValue('420');
+  await expect(form.getByLabel('Calories', { exact: true })).toHaveValue('420');
 
   page.once('dialog', (d) => d.accept('Roti rajma lunch'));
   await form.getByRole('button', { name: 'Save as combo' }).click();
@@ -35,7 +35,7 @@ test('estimate calories from meal text, correct them, and reuse the correction',
 
   // The combo logs in one tap.
   await form.getByRole('button', { name: /Roti rajma lunch/ }).click();
-  await expect(form.getByLabel('Calories')).toHaveValue('420');
+  await expect(form.getByLabel('Calories', { exact: true })).toHaveValue('420');
   await form.getByRole('button', { name: 'Log meal' }).click();
   await expect(page.getByTestId('day-total')).toContainText('840 kcal');
 });
@@ -50,5 +50,6 @@ test('unknown food asks for calories', async ({ page }) => {
   await expect(sheet).toContainText('not found');
   await sheet.getByLabel('Calories for "zzqx blorp"').fill('300');
   await sheet.getByRole('button', { name: 'Use 300 kcal' }).click();
-  await expect(form.getByLabel('Calories')).toHaveValue('300');
+  await expect(sheet).toHaveCount(0);
+  await expect(form.getByLabel('Calories', { exact: true })).toHaveValue('300');
 });

@@ -5,6 +5,7 @@ import { FastStatusCard } from '../components/FastStatusCard';
 import { CalorieCard } from '../components/CalorieCard';
 import { BadgesCard, Celebrations, TipCard, WinsCard, useMotivationInput } from '../components/Motivation';
 import { getLocal } from '../db/repo';
+import { Onboarding } from '../components/Onboarding';
 import { BACKUP_NUDGE_DAYS, lastBackupText } from '../components/BackupCard';
 import { DAY_MS, dayKey } from '../lib/date';
 import { trendChange } from '../domain/trend';
@@ -20,7 +21,8 @@ export function Today() {
   const [showForm, setShowForm] = useState(false);
   if (!input) return <section><h1>Today</h1></section>;
 
-  const { points, weights, profile } = input;
+  const { points, weights, meals, fasts, profile } = input;
+  if (!profile.onboarded && weights.length + meals.length + fasts.length === 0) return <Onboarding profile={profile} />;
   const last = points[points.length - 1];
   const week = trendChange(points, 7);
   const firstTs = weights[0]?.ts;

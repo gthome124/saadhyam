@@ -5,15 +5,16 @@ import { WeightScreen } from './screens/Weight';
 import { FoodScreen } from './screens/Food';
 import { FastScreen } from './screens/Fast';
 import { SettingsScreen } from './screens/Settings';
+import { TabIcon } from './components/TabIcon';
 
 export type Tab = 'today' | 'weight' | 'food' | 'fast' | 'settings';
 
-const TABS: { id: Tab; label: string; icon: string; view: ComponentType }[] = [
-  { id: 'today', label: 'Today', icon: '☀︎', view: Today },
-  { id: 'weight', label: 'Weight', icon: '⚖︎', view: WeightScreen },
-  { id: 'food', label: 'Food', icon: '🍽', view: FoodScreen },
-  { id: 'fast', label: 'Fast', icon: '◔', view: FastScreen },
-  { id: 'settings', label: 'Settings', icon: '⚙︎', view: SettingsScreen },
+const TABS: { id: Tab; label: string; view: ComponentType }[] = [
+  { id: 'today', label: 'Today', view: Today },
+  { id: 'weight', label: 'Weight', view: WeightScreen },
+  { id: 'food', label: 'Food', view: FoodScreen },
+  { id: 'fast', label: 'Fast', view: FastScreen },
+  { id: 'settings', label: 'Settings', view: SettingsScreen },
 ];
 
 function tabFromHash(): Tab {
@@ -21,15 +22,14 @@ function tabFromHash(): Tab {
   return TABS.some((t) => t.id === h) ? h : 'today';
 }
 
-export function navigate(tab: Tab) {
-  location.hash = `/${tab}`;
-}
-
 export function App() {
   const [tab, setTab] = useState<Tab>(tabFromHash);
 
   useEffect(() => {
-    const onHash = () => setTab(tabFromHash());
+    const onHash = () => {
+      setTab(tabFromHash());
+      scrollTo(0, 0);
+    };
     addEventListener('hashchange', onHash);
     addEventListener('popstate', onHash);
     return () => {
@@ -54,7 +54,7 @@ export function App() {
             class={t.id === tab ? 'tab active' : 'tab'}
             aria-current={t.id === tab ? 'page' : undefined}
           >
-            <span class="tab-icon" aria-hidden="true">{t.icon}</span>
+            <TabIcon tab={t.id} />
             <span class="tab-label">{t.label}</span>
           </a>
         ))}

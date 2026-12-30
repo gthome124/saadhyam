@@ -35,4 +35,11 @@ test('capture screens with sample data', async ({ page }) => {
   await page.getByRole('button', { name: 'Estimate calories' }).click();
   await page.getByRole('dialog').waitFor();
   await page.screenshot({ path: 'test-results/screens/estimate.png' });
+  await page.keyboard.press('Escape');
+  await page.emulateMedia({ colorScheme: 'dark' });
+  for (const tab of ['Today', 'Weight', 'Fast'] as const) {
+    await openTab(page, tab);
+    await page.waitForTimeout(400);
+    await page.screenshot({ path: `test-results/screens/dark-${tab.toLowerCase()}.png` });
+  }
 });

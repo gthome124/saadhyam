@@ -51,7 +51,8 @@ test('AI estimate with the user key, and fallback to offline on errors', async (
   await expect(sheet.getByTestId('sheet-notice')).toHaveText('The free quota is used up for now. Try again later.');
   await expect(sheet.getByTestId('estimate-total')).toHaveText('610 kcal');
   await sheet.getByRole('button', { name: 'Use 610 kcal' }).click();
-  await expect(form.getByLabel('Calories')).toHaveValue('610');
+  await expect(sheet).toHaveCount(0);
+  await expect(form.getByLabel('Calories', { exact: true })).toHaveValue('610');
 });
 
 test('without a key, the online button explains how to add one', async ({ page }) => {

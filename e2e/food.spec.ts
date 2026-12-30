@@ -16,7 +16,7 @@ test('logging a meal ends the running fast at the meal time', async ({ page }) =
   const form = page.getByRole('form', { name: 'Log a meal' });
   await form.getByLabel('What did you eat?').fill('Grilled chicken salad');
   await form.getByLabel('Time', { exact: true }).fill(localInput(new Date(mealAt)));
-  await form.getByLabel('Calories').fill('450');
+  await form.getByLabel('Calories', { exact: true }).fill('450');
   await expect(form.getByLabel('End fast at this time?')).toBeChecked();
   await form.getByRole('button', { name: 'Log meal' }).click();
 

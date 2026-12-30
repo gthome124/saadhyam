@@ -3,7 +3,18 @@ import type { Page } from '@playwright/test';
 /** Writes records straight into the app's IndexedDB, then reloads. */
 export async function seed(page: Page, tables: Record<string, unknown[]>) {
   await page.goto('./');
-  await page.waitForFunction(async () => (await indexedDB.databases()).some((d) => d.name === 'weight-app'));
+  // Wait until the app has created its database and tables.
+  await page.waitForFunction(async () => {
+    if (!(await indexedDB.databases()).some((d) => d.name === 'weight-app')) return false;
+    const req = indexedDB.open('weight-app');
+    const db: IDBDatabase = await new Promise((res, rej) => {
+      req.onsuccess = () => res(req.result);
+      req.onerror = () => rej(req.error);
+    });
+    const ready = db.objectStoreNames.contains('weights') && db.objectStoreNames.contains('local');
+    db.close();
+    return ready;
+  });
   await page.evaluate(async (tables) => {
     const req = indexedDB.open('weight-app');
     const db: IDBDatabase = await new Promise((res, rej) => {
