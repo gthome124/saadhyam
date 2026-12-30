@@ -1,5 +1,6 @@
 import { useState } from 'preact/hooks';
 import { FastRing } from '../components/FastRing';
+import { FastReminder } from '../components/Reminders';
 import {
   activeFast, deleteFast, endFast, getProfile, listFasts, startFast, updateFast, updateProfile,
 } from '../db/repo';
@@ -191,6 +192,7 @@ function RunningFast({ fast, now, onError }: { fast: Fast; now: number; onError:
         </div>
       )}
       <button class="primary full" onClick={end}>End fast</button>
+      <FastReminder fast={fast} />
     </div>
   );
 }

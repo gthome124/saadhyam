@@ -1,6 +1,7 @@
 import { ProfileForm } from '../components/ProfileForm';
 import { BackupCard } from '../components/BackupCard';
 import { MyFoodsCard } from '../components/MyFoodsCard';
+import { WeighInReminderCard } from '../components/Reminders';
 import { getProfile, listWeights } from '../db/repo';
 import { useLive } from '../lib/hooks';
 
@@ -13,6 +14,7 @@ export function SettingsScreen() {
       <h1>Settings</h1>
       {profile && weights && <ProfileForm profile={profile} firstWeightLb={weights[0]?.lb} />}
       <BackupCard />
+      <WeighInReminderCard />
       <MyFoodsCard />
     </section>
   );

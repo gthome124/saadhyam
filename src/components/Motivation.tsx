@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { getLocal, getProfile, listFasts, listMeals, listWeights, setLocal } from '../db/repo';
 import { badges, newMilestones, wins, type MotivationInput } from '../domain/motivation';
 import { computeTrend } from '../domain/trend';
@@ -69,21 +69,29 @@ export function BadgesCard({ input }: { input: MotivationInput }) {
  * Celebrates new badges and milestones once per device. The first run only records what's
  * already earned, so importing a backup doesn't fire a dozen celebrations.
  */
+let checkQueue: Promise<void> = Promise.resolve();
 export function Celebrations({ input }: { input: MotivationInput }) {
   const [message, setMessage] = useState<string | undefined>();
+  const mounted = useRef(true);
+  useEffect(() => () => {
+    mounted.current = false;
+  }, []);
 
   useEffect(() => {
-    let cancelled = false;
-    (async () => {
+    // Runs one check at a time so two quick data changes can't celebrate the same thing twice.
+    checkQueue = checkQueue.then(async () => {
       const seen = await getLocal<string[] | undefined>('seenBadges', undefined);
       const celebrated = await getLocal<number[]>('celebratedMilestones', []);
       const earned = badges(input).filter((b) => b.unlocked);
-      const fresh = seen ? earned.filter((b) => !seen.includes(b.id)) : [];
+      const hasData = input.weights.length + input.meals.length + input.fasts.length > 0;
+      if (!hasData) return;
+      // The first time there is data, a lot already earned means it came from a backup: record it quietly.
+      const firstRun = seen === undefined && earned.length > 2;
+      const fresh = earned.filter((b) => !(seen ?? []).includes(b.id));
       const reached = newMilestones(input, celebrated);
-      const firstRun = seen === undefined;
-      await setLocal('seenBadges', earned.map((b) => b.id));
+      await setLocal('seenBadges', [...new Set([...(seen ?? []), ...earned.map((b) => b.id)])]);
       await setLocal('celebratedMilestones', [...celebrated, ...reached]);
-      if (cancelled || firstRun) return;
+      if (!mounted.current || firstRun) return;
 
       const parts: string[] = [];
       const goal = input.profile.goalLb;
@@ -97,10 +105,7 @@ export function Celebrations({ input }: { input: MotivationInput }) {
         setMessage(parts.join(' · '));
         confetti();
       }
-    })();
-    return () => {
-      cancelled = true;
-    };
+    }).catch((e) => console.error(e));
   }, [input]);
 
   if (!message) return null;
