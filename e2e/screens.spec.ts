@@ -7,6 +7,13 @@ test.skip(!process.env.SCREENSHOTS, 'set SCREENSHOTS=1 to capture screenshots');
 test('capture screens with sample data', async ({ page }) => {
   await seed(page, {
     weights: weightSeries(75, 212, 0.18),
+    fasts: [
+      ...[5, 4, 3, 2, 1].map((d) => ({
+        id: `seed-f-${d}`, updatedAt: 1, plan: '16:8', goalHours: 16,
+        start: Date.now() - d * 86_400_000 - 16.5 * 3600_000, end: Date.now() - d * 86_400_000,
+      })),
+      { id: 'seed-f-run', updatedAt: 1, plan: '16:8', goalHours: 16, start: Date.now() - 14.2 * 3600_000 },
+    ],
     settings: [
       {
         id: 'profile',
